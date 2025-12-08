@@ -1,0 +1,37 @@
+@echo off
+title System Cleanup - Temp Files & Recycle Bin
+echo ========================================
+echo     Windows Cleanup Script
+echo ========================================
+echo This will delete:
+echo - All temporary files (user & system)
+echo - Empty the Recycle Bin
+echo.
+echo WARNING: Files will be PERMANENTLY deleted!
+echo Press any key to continue, or Ctrl+C to cancel...
+pause >nul
+
+echo.
+echo [1/4] Cleaning user temp folder (%TEMP%)...
+del /q /f /s "%TEMP%\*.*" >nul 2>&1
+for /d %%i in ("%TEMP%\*") do rd /s /q "%%i" >nul 2>&1
+
+echo [2/4] Cleaning system temp folder (%WINDIR%\Temp)...
+del /q /f /s "%WINDIR%\Temp\*.*" >nul 2>&1
+for /d %%i in ("%WINDIR%\Temp\*") do rd /s /q "%%i" >nul 2>&1
+
+echo [3/4] Cleaning all users' temp folders...
+for /d %%u in (C:\Users\*) do (
+    if exist "%%u\AppData\Local\Temp" (
+        del /q /f /s "%%u\AppData\Local\Temp\*.*" >nul 2>&1
+        for /d %%i in ("%%u\AppData\Local\Temp\*") do rd /s /q "%%i" >nul 2>&1
+    )
+)
+
+echo [4/4] Emptying Recycle Bin...
+rd /s /q "%SystemDrive%\$Recycle.Bin" >nul 2>&1
+
+echo.
+echo Cleanup completed! You may need to restart for full effect.
+echo.
+pause
